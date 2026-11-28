@@ -1,0 +1,129 @@
+/* The dark Xbox skin needs extra room below its stock artwork for the paddles. */
+.controller.xbox:not(.white):not(.disconnected) {
+    height: 670px;
+    background-position: left top;
+    background-repeat: no-repeat;
+}
+
+.xbox:not(.white) .quadrant {
+    display: none;
+}
+
+.extra-controls {
+    display: none;
+}
+
+.xbox:not(.white):not(.disconnected) .extra-controls {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.extra-control {
+    position: absolute;
+}
+
+.extra-control.face-extra {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 54px;
+    height: 56px;
+    border: 2px solid #151515;
+    border-radius: 50%;
+    background: linear-gradient(#181818, #141414);
+    box-shadow: inset 0 -5px #101010, 0 1px 1px #080808;
+    color: #4386aa;
+    font: 600 42px/1 "Segoe UI", Arial, sans-serif;
+}
+
+.face-extra::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 2px solid #211b19;
+    border-radius: 50%;
+    clip-path: inset(49% 0 0);
+}
+
+.face-extra.pressed::after {
+    visibility: hidden;
+}
+
+
+.face-extra span {
+    transform: translateY(-3px);
+}
+
+.face-extra-c {
+    top: 349px;
+    left: 590px;
+}
+
+.face-extra-z {
+    top: 299px;
+    left: 640px;
+}
+
+.extra-control.face-extra.pressed {
+    background: #ebebeb;
+    border-color: #d4d4d4;
+    box-shadow: inset 0 -4px #cbcbcb, 0 1px 1px #080808;
+    color: #000;
+    transform: translateY(5px);
+}
+
+.extra-control.shoulder-extra {
+    top: 63px;
+    width: 74px;
+    height: 73px;
+    background: linear-gradient(169deg, #1a1a1a 0 59%, #151515 60%);
+    clip-path: path("M 0 0 C 23 6 60 18 73 34 L 68 71 C 54 71 34 69 19 66 C 8 64 0 57 0 51 Z");
+}
+
+.shoulder-extra-left {
+    left: 252px;
+}
+
+.shoulder-extra-right {
+    left: 424px;
+    transform: scaleX(-1);
+}
+
+.extra-control.paddle-extra {
+    width: 108px;
+    height: 136px;
+    --paddle-dark: #141414;
+    --paddle-light: #1a1a1a;
+}
+
+.paddle-extra-left {
+    top: 517px;
+    left: 157px;
+    background: linear-gradient(135deg, var(--paddle-dark) 83px, var(--paddle-light) 86px);
+    clip-path: path("M 60 7 Q 67 0 74 8 L 99 34 C 110 45 105 66 96 80 C 87 98 68 121 55 132 Q 50 137 46 131 L 5 71 Q 0 64 6 58 Z");
+}
+
+.paddle-extra-right {
+    top: 517px;
+    left: 507px;
+    background: linear-gradient(225deg, var(--paddle-dark) 86px, var(--paddle-light) 89px);
+    clip-path: path("M 32 7 Q 38 0 45 7 L 100 59 Q 106 65 101 72 L 60 129 Q 55 136 50 130 C 29 106 7 80 2 55 C -2 45 1 37 6 31 Z");
+}
+
+.extra-control.paddle-extra.pressed {
+    --paddle-dark: #dedede;
+    --paddle-light: #fff;
+}
+
+.extra-control.shoulder-extra.pressed {
+    background: linear-gradient(155deg, #fff 0 53%, #dedede 54%);
+}
+
+/* Keep the paddles inside the original 750 by 630 OBS viewport. */
+@media (max-height: 669px) {
+    .controller.xbox.half:not(.white):not(.disconnected) {
+        transform: scale(.94) translate(-50%, -50%);
+    }
+}
