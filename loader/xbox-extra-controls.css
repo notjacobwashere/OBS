@@ -96,20 +96,18 @@
     height: 136px;
     --paddle-dark: #141414;
     --paddle-light: #1a1a1a;
-}
-
-.paddle-extra-left {
     top: 517px;
-    left: 157px;
     background: linear-gradient(135deg, var(--paddle-dark) 83px, var(--paddle-light) 86px);
     clip-path: path("M 60 7 Q 67 0 74 8 L 99 34 C 110 45 105 66 96 80 C 87 98 68 121 55 132 Q 50 137 46 131 L 5 71 Q 0 64 6 58 Z");
 }
 
+.paddle-extra-left {
+    left: 157px;
+}
+
 .paddle-extra-right {
-    top: 517px;
-    left: 507px;
-    background: linear-gradient(225deg, var(--paddle-dark) 86px, var(--paddle-light) 89px);
-    clip-path: path("M 32 7 Q 38 0 45 7 L 100 59 Q 106 65 101 72 L 60 129 Q 55 136 50 130 C 29 106 7 80 2 55 C -2 45 1 37 6 31 Z");
+    right: 157px;
+    transform: scaleX(-1);
 }
 
 .extra-control.paddle-extra.pressed {
