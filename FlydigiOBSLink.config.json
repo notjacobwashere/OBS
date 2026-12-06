@@ -1,0 +1,9 @@
+{
+  "InputUI Integration": true,
+  "autoHide": {
+    "enabled": false,
+    "idleMs": 3000,
+    "direction": "right",
+    "slideMs": 280
+  }
+}

@@ -1,7 +1,8 @@
 OBS Controller Overlay + Flydigi OBS Link
 
 1. Download this repository and extract the whole folder. Keep loader, cf-fonts,
-   Flydigi OBS Link.exe, and flydigi-obs-startup.lua together.
+   Flydigi OBS Link.exe, flydigi-obs-startup.lua, and FlydigiOBSLink.config.json together.
+   When updating, exit any running copy of Flydigi OBS Link before replacing it.
 2. Connect the Flydigi Vader 5S by USB and start Flydigi Key Mapper. Its extra
    button indicators should respond when you press C, Z, LM, RM, M1, or M2.
    Keep the mapper running. Extra buttons do not need keyboard assignments.
@@ -15,6 +16,19 @@ OBS Controller Overlay + Flydigi OBS Link
 5. Click Refresh cache of current page if you are updating an existing source.
    Press a regular button and then test the extra buttons in the preview.
    M1 lights the right paddle, and M2 lights the left paddle.
+
+Auto-hide and optional InputUI integration
+
+- Edit FlydigiOBSLink.config.json to control autoHide.enabled, idleMs, direction
+  (left, right, up, or down), and slideMs. The helper reads settings while running.
+- To use the handoff, install InputUI For OBS:
+  https://github.com/notjacobwashere/InputUI-For-OBS/releases
+- Place the controller folder at Downloads\OBS\controller next to InputUI.
+  Set "InputUI Integration" in FlydigiOBSLink.config.json and
+  "FlydigiOBSlink Integration" in InputUI.config.json to true. Refresh the
+  InputUI sources after changing that config.
+- Controller input slides out both InputUI panels. Mouse or keyboard input
+  slides the controller out and brings back only the panel for that device.
 
 Troubleshooting
 
