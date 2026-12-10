@@ -1,3 +1,5 @@
 helper-source/bin/
 helper-source/obj/
+tests/bin/
+tests/obj/
 *.pdb

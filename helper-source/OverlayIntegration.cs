@@ -13,8 +13,6 @@ sealed class OverlayIntegration
 {
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     static readonly string SettingsPath = Path.Combine(AppContext.BaseDirectory, "FlydigiOBSLink.config.json");
-    static readonly string InputUIPath = Path.GetFullPath(Path.Combine(
-        AppContext.BaseDirectory, "..", "InputUI", "InputUI.config.json"));
     readonly HttpClient http = new() { BaseAddress = new Uri("http://127.0.0.1:39574"), Timeout = TimeSpan.FromMilliseconds(350) };
     LinkSettings settings = new();
     InputUIState state = new();
@@ -42,8 +40,9 @@ sealed class OverlayIntegration
             {
                 if (Environment.TickCount64 >= readAfter)
                 {
-                    Volatile.Write(ref settings, ReadSettings());
-                    inputUIEnabled = ReadInputUIEnabled();
+                    var current = ReadSettings();
+                    Volatile.Write(ref settings, current);
+                    inputUIEnabled = current.Enabled && await ReadInputUIEnabledAsync(cancel);
                     readAfter = Environment.TickCount64 + 1000;
                 }
 
@@ -76,15 +75,18 @@ sealed class OverlayIntegration
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return new(); }
     }
 
-    static bool ReadInputUIEnabled()
+    async Task<bool> ReadInputUIEnabledAsync(CancellationToken cancel)
     {
         try
         {
-            using var config = JsonDocument.Parse(File.ReadAllText(InputUIPath));
+            using var response = await http.GetAsync("/config", cancel);
+            if (!response.IsSuccessStatusCode) return false;
+            using var config = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancel));
             return config.RootElement.ValueKind == JsonValueKind.Object &&
                 config.RootElement.TryGetProperty("FlydigiOBSlink Integration", out var enabled) &&
                 enabled.ValueKind == JsonValueKind.True;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return false; }
+        catch (Exception error) when (error is IOException or HttpRequestException or JsonException ||
+            (error is OperationCanceledException && !cancel.IsCancellationRequested)) { return false; }
     }
 }

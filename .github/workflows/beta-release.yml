@@ -1,0 +1,86 @@
+name: Build and publish overlay beta
+
+on:
+  push:
+    branches:
+      - beta/v0.1.0-beta.1
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test helper across drive and path variants
+        shell: pwsh
+        run: |
+          $roots = @("$env:SystemRoot\Temp", (Split-Path -Parent $env:GITHUB_WORKSPACE))
+          if ([IO.Path]::GetPathRoot($roots[0]) -eq [IO.Path]::GetPathRoot($roots[1])) {
+            throw "Expected test roots on different drives, got $($roots -join ', ')."
+          }
+          .\test-paths.ps1 -Repository $env:GITHUB_WORKSPACE -Roots $roots
+
+      - name: Build self-contained helper and release ZIP
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'Flydigi-OBS-Overlay-v0.1.0-beta.1.zip'
+          .\build-package.ps1 -Repository $env:GITHUB_WORKSPACE -OutputZip $zip
+          if (-not (Test-Path -LiteralPath $zip)) { throw 'Release ZIP was not created.' }
+          "RELEASE_ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Verify release package contents
+        shell: pwsh
+        run: |
+          $entries = tar -tf $env:RELEASE_ZIP
+          foreach ($required in @(
+            'Flydigi OBS Link.exe', 'FlydigiOBSLink.config.json',
+            'flydigi-obs-startup.lua', 'SETUP.txt', 'loader/index.html',
+            'cf-fonts/s/source-sans-pro/5.2.4/latin/400/normal.woff2'
+          )) {
+            if (-not ($entries -contains $required)) { throw "ZIP is missing $required" }
+          }
+          if ((Get-Item -LiteralPath '.\Flydigi OBS Link.exe').Length -lt 10MB) {
+            throw 'The checked-in executable was not replaced with the self-contained build.'
+          }
+
+      - name: Commit the freshly built executable to the beta branch
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'Flydigi OBS Link.exe'
+          git commit -m 'Build self-contained Windows x64 overlay helper'
+          git push origin "HEAD:$env:GITHUB_REF_NAME"
+
+      - name: Create beta release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = 'v0.1.0-beta.1'
+          git tag -a $tag -m 'Flydigi OBS Overlay beta 1'
+          git push origin $tag
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          @'
+          ## Changes
+          - The helper works from an independent folder on any drive; InputUI is optional.
+          - Optional InputUI handoff reads its localhost `/config` endpoint.
+          - OBS startup supports Unicode paths.
+          - The ZIP includes the freshly built self-contained Windows x64 helper, config, Lua startup script, setup guide, and overlay assets.
+
+          ## Install
+          Download and extract the ZIP, add `flydigi-obs-startup.lua` under OBS **Tools > Scripts**, then add `loader/index.html` as a local Browser source. Follow `SETUP.txt` for full steps and optional InputUI setup.
+
+          ## Testing and limitations
+          The Windows runner tested the helper's mocked InputUI configuration and activity endpoints from paths with spaces and Unicode on C: and D:. This does not replace a clean install in OBS or a physical Vader 5S test. Controller visuals, button mappings, animation timing, and auto-hide still need confirmation on a Windows PC with the hardware.
+          '@ | Set-Content -LiteralPath $notes -Encoding utf8
+          gh release create $tag $env:RELEASE_ZIP --title $tag --prerelease --notes-file $notes

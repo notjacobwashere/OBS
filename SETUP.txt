@@ -1,47 +1,98 @@
-OBS Controller Overlay + Flydigi OBS Link
+Flydigi OBS Controller Overlay
 
-1. Download this repository and extract the whole folder. Keep loader, cf-fonts,
-   Flydigi OBS Link.exe, flydigi-obs-startup.lua, and FlydigiOBSLink.config.json together.
-   When updating, exit any running copy of Flydigi OBS Link before replacing it.
-2. Connect the Flydigi Vader 5S by USB and start Flydigi Key Mapper. Its extra
-   button indicators should respond when you press C, Z, LM, RM, M1, or M2.
-   Keep the mapper running. Extra buttons do not need keyboard assignments.
-3. In OBS, open Tools > Scripts, click +, and choose flydigi-obs-startup.lua.
-   OBS starts the helper immediately and again when this scene collection loads.
-   Add the script in each scene collection where you want automatic launch.
-   You can also start Flydigi OBS Link.exe directly.
-4. In your OBS scene, add a Browser source or edit your existing controller
-   source. Enable Local file and select loader\index.html in the extracted folder.
-   Set Width to 750, Height to 630, and custom frame rate to 60 FPS.
-5. Click Refresh cache of current page if you are updating an existing source.
-   Press a regular button and then test the extra buttons in the preview.
-   M1 lights the right paddle, and M2 lights the left paddle.
+What this does
+- Shows your controller buttons in an OBS Browser source.
+- Uses Flydigi Key Mapper for the Vader 5S extra buttons (C, Z, LM, RM, M1, M2).
+- Starts a small helper program so OBS can display those extra buttons.
+- InputUI For OBS is optional. The controller overlay works without it.
 
-Auto-hide and optional InputUI integration
+Before you start
+- Windows 10 or 11, OBS Studio, and Flydigi Key Mapper are required.
+- Connect the Vader 5S by USB and start Flydigi Key Mapper.
+- Keep the files from this download together in one folder. Do not move the
+  loader or cf-fonts folders out of it.
 
-- Edit FlydigiOBSLink.config.json to control autoHide.enabled, idleMs, direction
-  (left, right, up, or down), and slideMs. The helper reads settings while running.
-- To use the handoff, install InputUI For OBS:
+1. Download and extract the overlay
+- On the GitHub release page, download the ZIP asset for this beta.
+- In File Explorer, open Downloads, right-click the ZIP, and choose Extract All.
+- Choose a folder where you want the overlay to live, then select Extract.
+  You can use any drive and a folder name with spaces or Unicode characters,
+  for example C:\OBS Tools\Flydigi Overlay or D:\Overlays\ゲームパッド.
+- Open the extracted folder. You should see Flydigi OBS Link.exe,
+  FlydigiOBSLink.config.json, flydigi-obs-startup.lua, index.html, loader, and
+  cf-fonts.
+
+2. Start the helper from OBS
+- Open OBS and choose Tools > Scripts.
+- Select the Scripts tab, click the + button, and choose
+  flydigi-obs-startup.lua from the extracted folder.
+- Add this script to each OBS scene collection where you want the helper to
+  start automatically. OBS also starts it when you add the script now.
+- You can instead double-click Flydigi OBS Link.exe to start it yourself.
+  Leave the helper running while the overlay is in use.
+
+3. Add the controller to your scene
+- In the OBS Sources panel, click + and choose Browser.
+- Give the source a name such as Flydigi Controller and click OK.
+- Turn on Local file, then click Browse and select loader\index.html from the
+  extracted folder.
+- Set Width to 750 and Height to 630. Set the custom frame rate to 60 FPS,
+  then click OK.
+- Press a normal controller button once if the preview initially looks idle.
+  Test C, Z, LM, RM, M1, and M2 as well. M1 lights the right paddle and M2 the
+  left paddle.
+- If you already have a controller Browser source, edit it to point at this
+  extracted folder's loader\index.html file, then click Refresh cache of
+  current page.
+
+4. Optional: connect InputUI For OBS
+- Skip this section if you do not use InputUI. Nothing else needs to be
+  installed for the controller overlay to work.
+- Install and start InputUI For OBS by following its instructions:
   https://github.com/notjacobwashere/InputUI-For-OBS/releases
-- Place the controller folder at Downloads\OBS\controller next to InputUI.
-  Set "InputUI Integration" in FlydigiOBSLink.config.json and
-  "FlydigiOBSlink Integration" in InputUI.config.json to true. Refresh the
-  InputUI sources after changing that config.
-- Controller input slides out both InputUI panels. Mouse or keyboard input
-  slides the controller out and brings back only the panel for that device.
+- Open FlydigiOBSLink.config.json in Notepad. Change "InputUI Integration" to
+  true and save the file.
+- Open InputUI.config.json in Notepad. Change "FlydigiOBSlink Integration"
+  to true and save the file. These are two separate switches; both must be
+  true for the handoff to work.
+- Refresh the InputUI Browser sources in OBS. Controller activity slides both
+  InputUI panels out. Mouse or keyboard activity brings back the matching
+  InputUI panel.
+- Keep the controller folder wherever you extracted it. It does not need to
+  sit beside InputUI or inside Downloads.
+
+Auto-hide settings
+- Open FlydigiOBSLink.config.json in Notepad to change the auto-hide settings.
+- Set autoHide.enabled to true to turn it on. autoHide.idleMs controls the wait
+  before hiding; autoHide.direction can be left, right, up, or down;
+  autoHide.slideMs controls the animation time in milliseconds.
+- Save the file. The helper checks its settings while running, so a restart is
+  normally not needed.
+
+Moving or updating the folder
+- To move the installation, close Flydigi OBS Link.exe, then move the whole
+  extracted folder to its new location.
+- In OBS > Tools > Scripts, remove the old startup script entry and add
+  flydigi-obs-startup.lua from the new location.
+- Edit the controller Browser source and browse to the new loader\index.html.
+  Refresh its cache. Repeat for any other scene collections or sources that
+  used the old location.
+- When updating, close Flydigi OBS Link.exe first. Extract the new ZIP to a
+  new folder and point OBS to the new paths; this avoids mixing old and new
+  files.
 
 Troubleshooting
+- Blank controller: confirm Local file points to loader\index.html, make
+  sure the source is visible, and press a controller button once.
+- Extra buttons do not light: make sure the Vader 5S is connected by USB,
+  Flydigi Key Mapper is running, and its button indicators respond. Check
+  that Flydigi OBS Link.exe is running, then refresh the Browser source.
+- Helper does not start: open Tools > Scripts and check for a warning. If you
+  moved the folder, remove the old script entry and add the new one.
+- InputUI handoff does not work: confirm InputUI is running and both JSON
+  switches above are true. InputUI is optional and does not affect the
+  controller overlay itself.
 
-- If the controller does not appear, press a regular button once to let the
-  browser detect it. Check that the source is visible and above your game capture.
-- If only the extra buttons fail, check that Flydigi Key Mapper shows Pressed for
-  those buttons. Open its main window once if it launched minimized to the tray.
-  Check that Flydigi OBS Link.exe is running, then refresh the OBS source.
-- The helper reads the mapper's six button indicators and relays their state on
-  this PC. It needs neither separate USB capture nor edits to the mapper.
-- The mapper's USB input determines which extra button is reported. Test each
-  button individually.
-
-The overlay is based on the original GamePad Viewer from https://gamepadviewer.com/
-and uses custom Flydigi artwork and input wiring. Upstream notices remain in the
-included files. The Flydigi Key Mapper installer is a separate dependency.
+The overlay is based on GamePad Viewer (https://gamepadviewer.com/) and uses
+custom Flydigi artwork and input wiring. Upstream notices remain in the
+included files. Flydigi Key Mapper is a separate dependency.
